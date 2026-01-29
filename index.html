@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#FFFFFF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="format-detection" content="telephone=no">
+    <title>Wedding RSVP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #007AFF;
+            --primary-dark: #0051D5;
+            --primary-light: #5AC8FA;
+            --success: #34C759;
+            --danger: #FF3B30;
+            --warning: #FF9500;
+            --bg-primary: #F5F5F7;
+            --bg-secondary: #FFFFFF;
+            --bg-tertiary: #E5E5E7;
+            --bg-card: #FFFFFF;
+            --bg-card-hover: #FAFAFA;
+            --text-primary: #1D1D1F;
+            --text-secondary: rgba(29, 29, 31, 0.6);
+            --text-tertiary: rgba(29, 29, 31, 0.4);
+            --border: rgba(0, 0, 0, 0.1);
+            --shadow: rgba(0, 0, 0, 0.1);
+            --blur: blur(20px);
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            width: 100%;
+        }
+
+        html,
+        body {
+            touch-action: pan-y;
+            -ms-touch-action: pan-y;
+            overscroll-behavior-x: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-primary);
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(0, 122, 255, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(90, 200, 250, 0.02) 0%, transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            position: relative;
+            overflow-x: hidden;
+            overflow-y: auto;
+            width: 100%;
+            height: 100%;
+            touch-action: pan-y;
+            -ms-touch-action: pan-y;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(0, 122, 255, 0.2);
+            border-radius: 50%;
+            opacity: 0.2;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) translateX(0);
+                opacity: 0.3;
+            }
+
+            50% {
+                transform: translateY(-100px) translateX(50px);
+                opacity: 0.6;
+            }
+        }
+
+        .container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 4px 20px var(--shadow);
+            max-width: 600px;
+            width: 100%;
+            padding: 48px 40px;
+            position: relative;
+            z-index: 1;
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .container:hover {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-align: center;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        h2 {
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 24px;
+            letter-spacing: -0.3px;
+            text-align: center;
+        }
+
+        #linkSection h2 {
+            text-align: center;
+            width: 100%;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 17px;
+            font-weight: 400;
+            margin-bottom: 40px;
+            line-height: 1.5;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 28px;
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+        }
+
+        .form-group:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .form-group:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .form-group:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .form-group:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        .link-section-title {
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+            animation-delay: 0.1s;
+        }
+
+        .link-section-subtitle {
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+            animation-delay: 0.2s;
+        }
+
+        .link-section-item {
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+        }
+
+        .link-container.link-section-item {
+            animation-delay: 0.3s;
+        }
+
+        .link-section-item.btn {
+            animation-delay: 0.4s;
+        }
+
+        .download-section.link-section-item:nth-of-type(1) {
+            animation-delay: 0.5s;
+        }
+
+        .download-section.link-section-item:nth-of-type(2) {
+            animation-delay: 0.6s;
+        }
+
+        .info-box.link-section-item {
+            animation-delay: 0.7s;
+        }
+
+        .button-group.link-section-item {
+            animation-delay: 0.8s;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            font-size: 15px;
+            letter-spacing: -0.2px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 16px 20px;
+            background: #F5F5F7;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 17px;
+            color: var(--text-primary);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #FFFFFF;
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+            transform: translateY(-1px);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+
+        .input-error {
+            display: none;
+            color: var(--danger);
+            font-size: 13px;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .form-group.error .input-error {
+            display: block;
+            animation: shake 0.4s ease;
+        }
+
+        .form-group.error input,
+        .form-group.error textarea {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 4px rgba(255, 59, 48, 0.1);
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-8px);
+            }
+
+            75% {
+                transform: translateX(8px);
+            }
+        }
+
+        .radio-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .radio-option {
+            position: relative;
+        }
+
+        .radio-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .radio-option label {
+            display: block;
+            padding: 18px 24px;
+            background: #F5F5F7;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            margin: 0;
+            font-weight: 500;
+            font-size: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .radio-option label::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.05), transparent);
+            transition: left 0.5s;
+        }
+
+        .radio-option label:hover::before {
+            left: 100%;
+        }
+
+        .radio-option label:hover {
+            border-color: var(--primary);
+            background: #E8F2FF;
+            transform: translateY(-2px);
+        }
+
+        .radio-option input[type="radio"]:checked+label {
+            background: #000000;
+            border-color: #000000;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transform: scale(1.02);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px 32px;
+            border: none;
+            border-radius: 16px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            -webkit-appearance: none;
+            appearance: none;
+            touch-action: manipulation;
+            letter-spacing: -0.2px;
+            min-height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: #000000;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary:hover {
+            background: #1D1D1F;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #F5F5F7;
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #E5E5E7;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .button-group .btn {
+            width: 100%;
+        }
+
+        .link-container {
+            background: #F5F5F7;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .link-container:hover {
+            background: #E5E5E7;
+            transform: translateY(-2px);
+        }
+
+        .link-container a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .link-container a:hover {
+            color: var(--primary);
+        }
+
+        .download-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .download-section {
+            background: #F5F5F7;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .download-section:hover {
+            background: #E5E5E7;
+            transform: translateY(-2px);
+        }
+
+        .download-section h4 {
+            color: var(--text-primary);
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .download-section p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .info-box {
+            background: #F5F5F7;
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: var(--success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 32px;
+            animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 12px 32px rgba(52, 199, 89, 0.3);
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+            }
+
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .success-icon svg {
+            width: 50px;
+            height: 50px;
+            fill: white;
+        }
+
+        .success-message h2 {
+            font-size: 36px;
+            margin-bottom: 16px;
+        }
+
+        .success-message p {
+            color: var(--text-secondary);
+            font-size: 17px;
+            line-height: 1.6;
+        }
+
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: var(--bg-card);
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 10000;
+            animation: slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid var(--border);
+            min-width: 280px;
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0;
+            }
+        }
+
+        .toast.hiding {
+            animation: slideOutRight 0.3s ease;
+        }
+
+        .toast-icon {
+            font-size: 24px;
+        }
+
+        .toast-message {
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .dashboard-container {
+            max-width: 900px;
+            width: 100%;
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .header-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+        }
+
+        .stat-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .stat-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .stat-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .stat-card:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        .stat-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -1px;
+        }
+
+        .responses-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .response-item {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+            background: #F5F5F7;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+        }
+
+        .response-item:hover {
+            background: #E5E5E7;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 59, 48, 0.1);
+            border: 1px solid rgba(255, 59, 48, 0.2);
+            color: var(--danger);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .delete-btn:hover {
+            background: var(--danger);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 1px solid var(--border);
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: scale(0.9) translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-icon {
+            width: 64px;
+            height: 64px;
+            background: rgba(255, 59, 48, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: var(--danger);
+            font-size: 32px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .modal-message {
+            font-size: 15px;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 28px;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .modal-btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            min-height: 48px;
+        }
+
+        .modal-btn-cancel {
+            background: #F5F5F7;
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .modal-btn-cancel:hover {
+            background: #E5E5E7;
+            transform: translateY(-2px);
+        }
+
+        .modal-btn-delete {
+            background: var(--danger);
+            color: white;
+        }
+
+        .modal-btn-delete:hover {
+            background: #E63129;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 59, 48, 0.3);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 12px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .action-btn:hover {
+            background: #F5F5F7;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .guest-info h3 {
+            font-size: 20px;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .guest-info p {
+            font-size: 15px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .badge.attending {
+            background: var(--success);
+            color: white;
+        }
+
+        .badge.not-attending {
+            background: #E5E5E7;
+            color: var(--text-secondary);
+        }
+
+        .message {
+            margin-top: 12px;
+            padding: 16px;
+            background: #FFFFFF;
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-style: italic;
+            line-height: 1.6;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            text-align: right;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-tertiary);
+            padding: 60px 20px;
+            font-size: 16px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+                align-items: flex-start;
+                padding-top: 20px;
+            }
+
+            html {
+                overflow-x: hidden;
+                position: relative;
+            }
+
+            .container {
+                padding: 32px 24px;
+                border-radius: 20px;
+            }
+
+            h1 {
+                font-size: 32px;
+            }
+
+            h2 {
+                font-size: 28px;
+            }
+
+            .subtitle {
+                font-size: 15px;
+                margin-bottom: 32px;
+            }
+
+            .radio-group {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .download-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stat-value {
+                font-size: 32px;
+            }
+
+            .header-card,
+            .responses-card {
+                padding: 24px;
+            }
+
+            .toast {
+                right: 16px;
+                left: 16px;
+                min-width: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 24px 20px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-value {
+                font-size: 36px;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="particles" id="particles"></div>
+    <div class="container" id="mainContainer">
+        <div id="setupSection">
+            <h1>Wedding RSVP</h1>
+            <p class="subtitle">Enter your email to receive all RSVP responses</p>
+            <form id="setupForm">
+                <div class="form-group">
+                    <label for="hostEmail">Your Email Address</label>
+                    <input type="email" id="hostEmail" name="hostEmail" required placeholder="your@email.com"
+                        autocomplete="email">
+                    <div class="input-error">Please enter a valid email address</div>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <span>Generate My RSVP System</span>
+                </button>
+            </form>
+        </div>
+
+        <div id="linkSection" style="display: none;">
+            <h2 class="link-section-title">Your RSVP Link is Ready!</h2>
+            <p class="subtitle link-section-subtitle">Share the link or QR code with your guests</p>
+
+            <div class="link-container link-section-item">
+                <p style="color: var(--text-secondary); margin-bottom: 12px; font-size: 14px;">Your personalized RSVP
+                    form</p>
+                <a id="rsvpLink" href="#" target="_blank">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                    View RSVP Form
+                </a>
+            </div>
+
+            <button onclick="copyLink()" class="btn btn-secondary link-section-item" style="margin-bottom: 20px;">Copy
+                Link</button>
+
+            <div class="download-grid">
+                <div class="download-section link-section-item">
+                    <h4>Digital Sharing (PNG)</h4>
+                    <p>Perfect for WhatsApp, email, or social media.</p>
+                    <button onclick="downloadQR('digital')" class="btn btn-secondary">Download PNG</button>
+                </div>
+
+                <div class="download-section link-section-item">
+                    <h4>Canva (SVG)</h4>
+                    <p>Vector format for professional printing. Upload to Canva to customize.</p>
+                    <button onclick="downloadQR('canva')" class="btn btn-secondary">Download SVG</button>
+                </div>
+            </div>
+
+            <div class="info-box link-section-item">
+                <strong>How to use:</strong>
+                1. Download the QR code in your preferred format<br>
+                2. Share via WhatsApp, email, or messaging apps<br>
+                3. Upload SVG to Canva for customization<br>
+                4. Guests scan the QR code to access your RSVP form<br>
+                5. Click "View Dashboard" to see all responses<br><br>
+                <strong>Email:</strong> <span id="displayEmail" style="color: var(--text-primary);"></span>
+            </div>
+
+            <div class="button-group link-section-item">
+                <button onclick="newForm()" class="btn btn-secondary">New Form</button>
+                <button onclick="viewDashboard()" class="btn btn-primary">View Dashboard</button>
+            </div>
+        </div>
+
+        <div id="formSection" style="display: none;">
+            <h1>RSVP</h1>
+            <p class="subtitle">Please let us know if you can attend</p>
+            <form id="rsvpForm">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" required placeholder="e.g. John Smith" autocomplete="name">
+                    <div class="input-error">Please fill in this field</div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required placeholder="example@email.com"
+                        autocomplete="email">
+                    <div class="input-error">Please enter a valid email</div>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="tel" id="phone" name="phone" placeholder="+1 555 123 4567" autocomplete="tel">
+                </div>
+                <div class="form-group">
+                    <label>Will you attend?</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="yes" name="attendance" value="yes" required>
+                            <label for="yes">Joyfully Accept</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="no" name="attendance" value="no">
+                            <label for="no">Regretfully Decline</label>
+                        </div>
+                    </div>
+                    <div class="input-error">Please select an option</div>
+                </div>
+                <div class="form-group hidden" id="guestsGroup">
+                    <label for="guests">Number of guests attending</label>
+                    <input type="number" id="guests" name="guests" min="1" max="10" value="1" inputmode="numeric"
+                        pattern="[0-9]*">
+                    <div class="input-error">Please enter number of guests</div>
+                </div>
+                <div class="form-group">
+                    <label for="message">Message (Optional)</label>
+                    <textarea id="message" name="message"
+                        placeholder="Any special notes or dietary requirements?"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <span>Submit RSVP</span>
+                </button>
+            </form>
+        </div>
+
+        <div id="successSection" class="success-message">
+            <div class="success-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                </svg>
+            </div>
+            <h2>Thank You!</h2>
+            <p>Your RSVP has been successfully submitted. We'll be in touch soon.</p>
+        </div>
+    </div>
+
+    <div id="dashboardContainer" class="dashboard-container" style="display: none;"></div>
+
+    <script>
+        const SUPABASE_URL = 'https://fyoumuijucwtxzfslllq.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ5b3VtdWlqdWN3dHh6ZnNsbGxxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk2MDI0MTEsImV4cCI6MjA4NTE3ODQxMX0.AEPgPVAuMi8v-p_VDapYKxXug1SgLeVfjSmdgD1JGT4';
+
+        let supabaseClient;
+        if (!supabaseClient) {
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        createParticles();
+
+        function preventHorizontalScroll() {
+            document.addEventListener('touchmove', function (e) {
+                if (e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            document.addEventListener('touchstart', function (e) {
+                if (e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            document.addEventListener('gesturestart', function (e) {
+                e.preventDefault();
+            });
+
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function (e) {
+                const now = Date.now();
+                if (now - lastTouchEnd <= 300) {
+                    e.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, false);
+        }
+
+        function scrollToTop() {
+            window.scrollTo(0, 0);
+            document.documentElement.scrollTop = 0;
+            document.body.scrollTop = 0;
+        }
+
+        window.addEventListener('load', function () {
+            scrollToTop();
+            preventHorizontalScroll();
+        });
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', scrollToTop);
+        } else {
+            scrollToTop();
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = 'toast' + (isError ? ' error' : ' success');
+            toast.innerHTML = `
+            <div class="toast-icon">${isError ? '✗' : '✓'}</div>
+            <div class="toast-message">${message}</div>
+        `;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('hiding');
+                setTimeout(() => {
+                    if (document.body.contains(toast)) {
+                        document.body.removeChild(toast);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        function encodeEmail(email) {
+            return btoa(encodeURIComponent(email));
+        }
+
+        function decodeEmail(encoded) {
+            try {
+                return decodeURIComponent(atob(encoded));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        let hostEmail = null;
+        let hostId = null;
+        let rsvpLinkUrl = '';
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const hostParam = urlParams.get('host');
+        const viewParam = urlParams.get('view');
+
+        if (viewParam === 'dashboard' && hostParam) {
+            loadDashboard();
+        } else if (viewParam === 'link' && hostParam) {
+            hostEmail = decodeEmail(hostParam);
+            if (hostEmail) {
+                document.getElementById('setupSection').style.display = 'none';
+                document.getElementById('formSection').style.display = 'none';
+                document.getElementById('linkSection').style.display = 'block';
+                rsvpLinkUrl = window.location.origin + window.location.pathname + '?host=' + hostParam;
+                document.getElementById('rsvpLink').href = rsvpLinkUrl;
+                document.getElementById('displayEmail').textContent = hostEmail;
+                setTimeout(() => {
+                    const linkSection = document.getElementById('linkSection');
+                    linkSection.style.animation = 'none';
+                    linkSection.offsetHeight;
+                    linkSection.style.animation = null;
+                }, 10);
+                scrollToTop();
+            }
+        } else if (hostParam) {
+            hostEmail = decodeEmail(hostParam);
+            if (hostEmail) {
+                document.getElementById('setupSection').style.display = 'none';
+                document.getElementById('linkSection').style.display = 'none';
+                document.getElementById('formSection').style.display = 'block';
+            }
+        } else {
+            document.getElementById('setupSection').style.display = 'block';
+        }
+
+        document.getElementById('setupForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            hostEmail = document.getElementById('hostEmail').value;
+
+            const submitBtn = this.querySelector('.btn-primary');
+            const btnText = submitBtn.querySelector('span');
+            const originalText = btnText.textContent;
+            submitBtn.disabled = true;
+            btnText.innerHTML = '<span class="loading"></span> Setting up...';
+
+            try {
+                let { data: existingHost, error: checkError } = await supabaseClient
+                    .from('rsvp_event_hosts')
+                    .select('id')
+                    .eq('email', hostEmail)
+                    .single();
+
+                if (checkError && checkError.code !== 'PGRST116') {
+                    throw checkError;
+                }
+
+                if (!existingHost) {
+                    const { data: newHost, error: insertError } = await supabaseClient
+                        .from('rsvp_event_hosts')
+                        .insert([{ email: hostEmail }])
+                        .select()
+                        .single();
+
+                    if (insertError) throw insertError;
+                    hostId = newHost.id;
+                } else {
+                    hostId = existingHost.id;
+                }
+
+                const encodedEmail = encodeEmail(hostEmail);
+                rsvpLinkUrl = window.location.origin + window.location.pathname + '?host=' + encodedEmail;
+
+                document.getElementById('setupSection').style.display = 'none';
+                document.getElementById('linkSection').style.display = 'block';
+
+                document.getElementById('rsvpLink').href = rsvpLinkUrl;
+                document.getElementById('displayEmail').textContent = hostEmail;
+
+                setTimeout(() => {
+                    const linkSection = document.getElementById('linkSection');
+                    linkSection.style.animation = 'none';
+                    linkSection.offsetHeight;
+                    linkSection.style.animation = null;
+                }, 10);
+
+                setTimeout(() => {
+                    scrollToTop();
+                }, 100);
+
+                showToast('RSVP system created successfully!');
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error: ' + error.message, true);
+                submitBtn.disabled = false;
+                btnText.textContent = originalText;
+            }
+        });
+
+        function copyLink() {
+            const btn = event.target.closest('.btn');
+            const originalText = btn.textContent;
+
+            navigator.clipboard.writeText(rsvpLinkUrl).then(() => {
+                btn.textContent = '✓ Copied!';
+                btn.disabled = true;
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                }, 2000);
+                showToast('Link copied to clipboard!');
+            }).catch(() => {
+                showToast('Failed to copy', true);
+            });
+        }
+
+        function viewDashboard() {
+            const encodedEmail = encodeEmail(hostEmail);
+            window.location.href = window.location.origin + window.location.pathname + '?host=' + encodedEmail + '&view=dashboard';
+        }
+
+        async function loadDashboard() {
+            document.getElementById('mainContainer').style.display = 'none';
+            document.getElementById('dashboardContainer').style.display = 'block';
+
+            const encodedEmail = urlParams.get('host');
+
+            if (!encodedEmail) {
+                showToast('Email parameter not found!', true);
+                return;
+            }
+
+            try {
+                hostEmail = decodeEmail(encodedEmail);
+
+                const { data: host, error: hostError } = await supabaseClient
+                    .from('rsvp_event_hosts')
+                    .select('id')
+                    .eq('email', hostEmail)
+                    .single();
+
+                if (hostError || !host) {
+                    showToast('Host not found!', true);
+                    return;
+                }
+
+                const { data: responses, error: responsesError } = await supabaseClient
+                    .from('rsvp_event_responses')
+                    .select('*')
+                    .eq('host_id', host.id)
+                    .order('created_at', { ascending: false });
+
+                if (responsesError) throw responsesError;
+
+                const stats = {
+                    total: responses.length,
+                    accepted: responses.filter(r => r.attendance === 'yes').length,
+                    declined: responses.filter(r => r.attendance === 'no').length,
+                    totalGuests: responses
+                        .filter(r => r.attendance === 'yes')
+                        .reduce((sum, r) => sum + (r.guests_count || 0), 0)
+                };
+
+                renderDashboard(hostEmail, responses, stats);
+
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('An error occurred: ' + error.message, true);
+            }
+        }
+
+        function renderDashboard(email, responses, stats) {
+            const dashboard = document.getElementById('dashboardContainer');
+
+            dashboard.innerHTML = `
+            <div class="header-card">
+                <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 16px;">
+                    <div>
+                        <h1>RSVP Dashboard</h1>
+                        <p class="subtitle" style="text-align: left; margin-bottom: 0;">Responses for: <strong style="color: var(--primary);">${email}</strong></p>
+                    </div>
+                    <button onclick="backToSetup()" class="action-btn">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                        </svg>
+                        Back
+                    </button>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Responses</div>
+                    <div class="stat-value">${stats.total}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Accepted</div>
+                    <div class="stat-value" style="color: var(--success);">${stats.accepted}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Declined</div>
+                    <div class="stat-value" style="color: var(--text-secondary);">${stats.declined}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Guests</div>
+                    <div class="stat-value">${stats.totalGuests}</div>
+                </div>
+            </div>
+            
+            <div class="responses-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+                    <h2 style="margin-bottom: 0;">All Responses</h2>
+                    <div class="action-buttons">
+                        <button onclick="refreshDashboard()" class="action-btn">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            Refresh
+                        </button>
+                        <button onclick="exportToCSV()" class="action-btn">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            Export CSV
+                        </button>
+                    </div>
+                </div>
+                ${responses.length === 0
+                    ? '<div class="empty-state">No responses yet.</div>'
+                    : responses.map((response, index) => `
+                        <div class="response-item" data-response-id="${response.id}" style="animation-delay: ${index * 0.05}s">
+                            <button class="delete-btn" onclick="confirmDelete('${response.id}', '${response.guest_name}')" title="Delete response">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                            </button>
+                            <div class="response-header" style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 16px; padding-right: 50px;">
+                                <div class="guest-info">
+                                    <h3>${response.guest_name}</h3>
+                                    <p>${response.guest_email}</p>
+                                    ${response.guest_phone ? `<p>${response.guest_phone}</p>` : ''}
+                                    <div class="badges">
+                                        <span class="badge ${response.attendance === 'yes' ? 'attending' : 'not-attending'}">
+                                            ${response.attendance === 'yes' ? 'Attending' : 'Not Attending'}
+                                        </span>
+                                        ${response.attendance === 'yes' && response.guests_count
+                            ? `<span class="badge attending">${response.guests_count} guest${response.guests_count > 1 ? 's' : ''}</span>`
+                            : ''
+                        }
+                                    </div>
+                                    ${response.message
+                            ? `<div class="message">"${response.message}"</div>`
+                            : ''
+                        }
+                                </div>
+                                <div class="timestamp">
+                                    ${new Date(response.created_at).toLocaleDateString('en-US', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        })}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')
+                }
+            </div>
+        `;
+        }
+
+        window.backToSetup = function () {
+            if (hostEmail) {
+                const encodedEmail = encodeEmail(hostEmail);
+                window.location.href = window.location.origin + window.location.pathname + '?host=' + encodedEmail + '&view=link';
+            } else {
+                window.location.href = window.location.origin + window.location.pathname;
+            }
+        }
+
+        window.refreshDashboard = async function () {
+            showToast('Refreshing...');
+            await loadDashboard();
+        }
+
+        window.exportToCSV = async function () {
+            const encodedEmail = urlParams.get('host');
+            if (!encodedEmail) return;
+
+            try {
+                const email = decodeEmail(encodedEmail);
+                const { data: host, error: hostError } = await supabaseClient
+                    .from('rsvp_event_hosts')
+                    .select('id')
+                    .eq('email', email)
+                    .single();
+
+                if (hostError || !host) return;
+
+                const { data: responses, error: responsesError } = await supabaseClient
+                    .from('rsvp_event_responses')
+                    .select('*')
+                    .eq('host_id', host.id)
+                    .order('created_at', { ascending: false });
+
+                if (responsesError) throw responsesError;
+
+                if (responses.length === 0) {
+                    showToast('No responses to export', true);
+                    return;
+                }
+
+                const headers = ['Name', 'Email', 'Phone', 'Attendance', 'Guests Count', 'Message', 'Date'];
+                const csvContent = [
+                    headers.join(','),
+                    ...responses.map(r => [
+                        `"${r.guest_name}"`,
+                        `"${r.guest_email}"`,
+                        `"${r.guest_phone || ''}"`,
+                        `"${r.attendance === 'yes' ? 'Attending' : 'Not Attending'}"`,
+                        r.guests_count || 0,
+                        `"${(r.message || '').replace(/"/g, '""')}"`,
+                        `"${new Date(r.created_at).toLocaleString()}"`
+                    ].join(','))
+                ].join('\n');
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', `wedding-rsvp-responses-${new Date().toISOString().split('T')[0]}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                showToast('CSV exported successfully!');
+            } catch (error) {
+                console.error('Export error:', error);
+                showToast('Error exporting CSV', true);
+            }
+        }
+
+        window.confirmDelete = function (responseId, guestName) {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+            <div class="modal-content">
+                <div class="modal-icon">
+                    <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                </div>
+                <div class="modal-title">Delete Response?</div>
+                <div class="modal-message">Are you sure you want to delete the response from <strong>${guestName}</strong>? This action cannot be undone.</div>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                    <button class="modal-btn modal-btn-delete" onclick="executeDelete('${responseId}')">Delete</button>
+                </div>
+            </div>
+        `;
+            document.body.appendChild(modal);
+
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) {
+                    closeDeleteModal();
+                }
+            });
+        }
+
+        window.closeDeleteModal = function () {
+            const modal = document.querySelector('.modal-overlay');
+            if (modal) {
+                modal.style.animation = 'fadeOut 0.2s ease';
+                setTimeout(() => {
+                    if (modal.parentNode) {
+                        modal.parentNode.removeChild(modal);
+                    }
+                }, 200);
+            }
+        }
+
+        window.executeDelete = async function (responseId) {
+            const modal = document.querySelector('.modal-overlay');
+            const deleteBtn = modal.querySelector('.modal-btn-delete');
+            deleteBtn.disabled = true;
+            deleteBtn.innerHTML = '<span class="loading"></span> Deleting...';
+            try {
+                const { error } = await supabaseClient
+                    .from('rsvp_event_responses')
+                    .delete()
+                    .eq('id', responseId);
+
+                if (error) throw error;
+
+                closeDeleteModal();
+                showToast('Response deleted successfully');
+                await loadDashboard();
+            } catch (error) {
+                console.error('Deletion error:', error);
+                showToast('Error: ' + (error.message || 'Failed to delete response'), true);
+                deleteBtn.disabled = false;
+                deleteBtn.textContent = 'Delete';
+            }
+        }
+
+        function downloadQR(type) {
+            if (!rsvpLinkUrl) {
+                showToast('Please create a link first', true);
+                return;
+            }
+
+            const btn = event.target.closest('.btn');
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Generating...';
+
+            if (type === 'canva') {
+                const size = 512;
+                const holder = document.createElement('div');
+                holder.style.display = 'none';
+                document.body.appendChild(holder);
+
+                new QRCode(holder, {
+                    text: rsvpLinkUrl,
+                    width: size,
+                    height: size,
+                    colorDark: '#000000',
+                    colorLight: '#FFFFFF',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+
+                setTimeout(() => {
+                    const canvas = holder.querySelector('canvas');
+                    if (!canvas) {
+                        showToast('QR generation failed', true);
+                        btn.disabled = false;
+                        btn.textContent = originalText;
+                        holder.remove();
+                        return;
+                    }
+
+                    const ctx = canvas.getContext('2d');
+                    const imageData = ctx.getImageData(0, 0, size, size);
+                    const data = imageData.data;
+
+                    let paths = [];
+                    const blockSize = 4;
+
+                    for (let y = 0; y < size; y += blockSize) {
+                        for (let x = 0; x < size; x += blockSize) {
+                            let isDark = false;
+                            const centerX = x + blockSize / 2;
+                            const centerY = y + blockSize / 2;
+                            const idx = (Math.floor(centerY) * size + Math.floor(centerX)) * 4;
+
+                            if (idx < data.length && data[idx] < 128) {
+                                isDark = true;
+                            }
+
+                            if (isDark) {
+                                paths.push(`M${x},${y}h${blockSize}v${blockSize}h-${blockSize}z`);
+                            }
+                        }
+                    }
+
+                    const svgContent = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+<rect width="${size}" height="${size}" fill="#FFFFFF"/>
+<path d="${paths.join(' ')}" fill="#000000"/>
+</svg>`;
+                    const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'wedding-rsvp-qr-canva.svg';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    holder.remove();
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                    showToast('QR code downloaded!');
+                }, 300);
+            } else {
+                const size = 512;
+                const holder = document.createElement('div');
+                holder.style.display = 'none';
+                document.body.appendChild(holder);
+
+                new QRCode(holder, {
+                    text: rsvpLinkUrl,
+                    width: size,
+                    height: size,
+                    colorDark: '#000000',
+                    colorLight: '#FFFFFF',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+
+                setTimeout(() => {
+                    const img = holder.querySelector('img');
+                    if (!img) {
+                        showToast('QR generation failed', true);
+                        btn.disabled = false;
+                        btn.textContent = originalText;
+                        holder.remove();
+                        return;
+                    }
+
+                    const a = document.createElement('a');
+                    a.href = img.src;
+                    a.download = 'wedding-rsvp-qr-digital.png';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+
+                    holder.remove();
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                    showToast('QR code downloaded!');
+                }, 300);
+            }
+        }
+
+        function newForm() {
+            window.location.href = window.location.origin + window.location.pathname;
+        }
+
+        const attendanceRadios = document.querySelectorAll('input[name="attendance"]');
+        const guestsGroup = document.getElementById('guestsGroup');
+
+        attendanceRadios.forEach(radio => {
+            radio.addEventListener('change', function () {
+                if (this.value === 'yes') {
+                    guestsGroup.classList.remove('hidden');
+                    document.getElementById('guests').required = true;
+                } else {
+                    guestsGroup.classList.add('hidden');
+                    document.getElementById('guests').required = false;
+                }
+            });
+        });
+
+        document.getElementById('rsvpForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            let isValid = true;
+            const formGroups = this.querySelectorAll('.form-group');
+
+            formGroups.forEach(group => {
+                group.classList.remove('error');
+                const input = group.querySelector('input[required], select[required]');
+                const radioGroup = group.querySelector('.radio-group');
+
+                if (input && !input.value && !group.classList.contains('hidden')) {
+                    group.classList.add('error');
+                    isValid = false;
+                } else if (radioGroup) {
+                    const radios = group.querySelectorAll('input[type="radio"]');
+                    const checked = Array.from(radios).some(r => r.checked);
+                    if (!checked) {
+                        group.classList.add('error');
+                        isValid = false;
+                    }
+                }
+            });
+
+            if (!isValid) {
+                return;
+            }
+
+            const submitBtn = this.querySelector('.btn-primary');
+            const btnText = submitBtn.querySelector('span');
+            const originalText = btnText.textContent;
+            submitBtn.disabled = true;
+            btnText.innerHTML = '<span class="loading"></span> Sending...';
+
+            const formData = new FormData(this);
+            const attendance = formData.get('attendance');
+
+            try {
+                const { data: host, error: hostError } = await supabaseClient
+                    .from('rsvp_event_hosts')
+                    .select('id')
+                    .eq('email', hostEmail)
+                    .single();
+
+                if (hostError) throw hostError;
+
+                const { error: insertError } = await supabaseClient
+                    .from('rsvp_event_responses')
+                    .insert([{
+                        host_id: host.id,
+                        guest_name: formData.get('name'),
+                        guest_email: formData.get('email'),
+                        guest_phone: formData.get('phone') || null,
+                        attendance: attendance,
+                        guests_count: attendance === 'yes' ? parseInt(formData.get('guests')) : 0,
+                        message: formData.get('message') || null
+                    }]);
+
+                if (insertError) throw insertError;
+
+                document.getElementById('formSection').style.display = 'none';
+                document.getElementById('successSection').classList.add('show');
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('An error occurred. Please try again later.', true);
+                submitBtn.disabled = false;
+                btnText.textContent = originalText;
+            }
+        });
+    </script>
+</body>
+
+</html>
